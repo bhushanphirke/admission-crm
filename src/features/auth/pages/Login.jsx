@@ -1,6 +1,9 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { API_URL } from "../../../services/config";
+import logo from "../../../assets/icons/mit-shillong-logo.jpg";
 import {
   Eye,
   EyeOff,
@@ -133,13 +136,84 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
-    e.preventDefault();
+  const navigate = useNavigate();
 
-    // We will connect your friend's Express login API here.
-    console.log({ email, password, remember });
+const handleGoogleLogin = () => {
+  const demoUser = {
+    name: "Demo Student",
+    email: "student@gmail.com",
+    role: "counsellor",
   };
+
+  localStorage.setItem("demoUser", JSON.stringify(demoUser));
+
+  alert("Google Sign-In Successful!");
+
+  navigate("/counsellor/dashboard");
+};
+
+const handleLogin = async (e) => {
+  e.preventDefault();
+
+  setError("");
+  setLoading(true);
+
+  try {
+    const response = await fetch(`${API_URL}/auth/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        email: email,
+        password: password,
+      }),
+    });
+
+    const body = await response.json();
+
+    if (response.status === 400 || response.status === 401) {
+      setError(body.message || "Invalid email or password");
+      return;
+    }
+
+    if (response.status === 403) {
+      setError("Verification email sent. Please verify.");
+      return;
+    }
+
+    if (response.status === 500) {
+      setError(body.message || "Server error. Please try again later.");
+      return;
+    }
+
+    if (!response.ok) {
+      setError(body.message || "Login failed. Please try again.");
+      return;
+    }
+
+    if (body.accessToken) {
+      localStorage.setItem("accessToken", body.accessToken);
+    }
+
+    if (remember) {
+      localStorage.setItem("rememberMe", "true");
+    } else {
+      localStorage.removeItem("rememberMe");
+    }
+
+    navigate("/counsellor/dashboard");
+
+  } catch (err) {
+    setError("Unable to connect to the server. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen w-full flex flex-col lg:flex-row overflow-x-hidden">
@@ -149,9 +223,13 @@ export default function Login() {
 
         {/* University branding */}
         <div className="flex items-center gap-3">
-          <div className="h-12 w-12 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center">
-            <GraduationCap size={29} strokeWidth={1.8} />
-          </div>
+          <div className="h-14 w-14 flex items-center justify-center">
+  <img
+    src={logo}
+    alt="MIT University Shillong Logo"
+    className="h-full w-full object-contain"
+  />
+</div>
 
           <div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
@@ -343,13 +421,33 @@ export default function Login() {
 
             {/* Sign in button */}
             <button
-              type="submit"
-              className="group flex w-full items-center justify-center gap-2 rounded-[11px] bg-[#FF6900] py-4 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition duration-200 hover:bg-[#EA5E00] hover:shadow-orange-500/30 active:scale-[0.99]"
-            >
-              Sign in
-              <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-            </button>
+  type="submit"
+  disabled={loading}
+  className="group flex w-full items-center justify-center gap-2 rounded-[11px] bg-[#FF6900] py-4 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition duration-200 hover:bg-[#EA5E00] hover:shadow-orange-500/30 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+>
+  {loading ? "Signing in..." : "Sign in"}
+
+  {!loading && (
+    <ArrowRight
+      size={18}
+      className="transition-transform group-hover:translate-x-1"
+    />
+  )}
+</button>
           </form>
+
+          {error && (
+  <div
+    role="alert"
+    className={`rounded-lg border px-4 py-3 text-sm ${
+      darkMode
+        ? "border-red-500/30 bg-red-500/10 text-red-300"
+        : "border-red-200 bg-red-50 text-red-600"
+    }`}
+  >
+    {error}
+  </div>
+)}
 
           {/* Divider */}
           <div className="my-8 flex items-center gap-4">
@@ -370,6 +468,8 @@ export default function Login() {
                 ? "border-slate-700 text-slate-200 hover:bg-slate-800"
                 : "border-[#E1E6EF] text-[#14233F] hover:bg-slate-50"
             }`}
+
+            onClick={handleGoogleLogin}
           >
             <svg viewBox="0 0 48 48" className="h-5 w-5">
               <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" transform="translate(0 5)" />
