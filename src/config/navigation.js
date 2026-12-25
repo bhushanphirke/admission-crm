@@ -92,10 +92,10 @@ export const navigation = {
 
   registrar: [
     { label: "Dashboard", path: "/registrar/dashboard", icon: LayoutDashboard },
-    { label: "Admitted Students", path: "/registrar/admitted", icon: GraduationCap },
-    { label: "Payment Confirmation", path: "/registrar/payments", icon: CreditCard },
-    { label: "Enrollment Management", path: "/registrar/enrollment", icon: ClipboardList },
-    { label: "Registered Students", path: "/registrar/registered", icon: Users },
+    { label: "Admitted Students", path: "/registrar/admitted-students", icon: GraduationCap },
+    { label: "Payment Confirmation", path: "/registrar/payment-confirmation", icon: CreditCard },
+    { label: "Enrollment Management", path: "/registrar/enrollment-management", icon: ClipboardList },
+    { label: "Registered Students", path: "/registrar/registered-students", icon: Users },
   ],
 
   academic_dept: [

@@ -22,6 +22,11 @@ import SchoolActivities from "./features/counsellor/pages/SchoolActivities";
 import CommunicationTemplates from "./features/counsellor/pages/CommunicationTemplates";
 import LeadConversion from "./features/counsellor/pages/LeadConversion";
 import DocumentManagement from "./features/counsellor/pages/DocumentManagement";
+import RegistrarDashboard from "./features/registrar/pages/RegistrarDashboard";
+import AdmittedStudents from "./features/registrar/pages/AdmittedStudents";
+import PaymentConfirmation from "./features/registrar/pages/PaymentConfirmation";
+import EnrollmentManagement from "./features/registrar/pages/EnrollmentManagement";
+import RegisteredStudents from "./features/registrar/pages/RegisteredStudents";
 
 
 import DashboardLayout from "./layouts/DashboardLayout";
@@ -64,7 +69,25 @@ function App() {
           <Route path="/counsellor/document-management" element={<DocumentManagement />}/>
 
 
+
+
+
+
         </Route>
+
+
+        {/* Registrar Module */}
+          <Route path="/registrar" element={<DashboardLayout role="registrar" />}>
+          
+          <Route path="/registrar/dashboard" element={<RegistrarDashboard />}/>
+          <Route path="/registrar/admitted-students" element={<AdmittedStudents />}/>
+          <Route path="/registrar/payment-confirmation" element={<PaymentConfirmation />}/>
+          <Route path="/registrar/enrollment-management" element={<EnrollmentManagement />}/>
+          <Route path="/registrar/registered-students" element={<RegisteredStudents />}/>
+
+
+
+          </Route>
 
         {/* Invalid Routes */}
         <Route path="*" element={<Navigate to="/login" replace />} />
